@@ -7,7 +7,9 @@ import 'react-native-reanimated';
 
 import AnimatedSplashScreen from '@/components/AnimatedSplashScreen';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, useFonts } from '@expo-google-fonts/poppins';
 import { ThemeProvider } from '@shopify/restyle';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { theme } from '../theme/theme';
 
 // Prevent the native splash screen from auto-hiding before we are ready
@@ -18,6 +20,21 @@ export const unstable_settings = {
 };
 
 export default function RootLayout() {
+  const [loaded] = useFonts({
+    'Poppins': Poppins_400Regular,
+    'Poppins-Regular': Poppins_400Regular,
+    'Poppins-Medium': Poppins_500Medium,
+    'Poppins-SemiBold': Poppins_600SemiBold
+  });
+
+  useEffect(() => {
+    if (!loaded) {
+      console.log('fonts not loaded ', loaded)
+    } else {
+      console.log('fonts loaded ', loaded)
+      SplashScreen.hideAsync();
+    }
+  }, [loaded]);
   const colorScheme = useColorScheme();
   const [appIsReady, setAppIsReady] = useState(false);
   const [splashAnimationComplete, setSplashAnimationComplete] = useState(false);
@@ -64,22 +81,27 @@ export default function RootLayout() {
   }
 
   return (
-    <ThemeProvider theme={theme}>
-      <View style={{ flex: 1 }}>
-        <Stack>
-          <Stack.Screen name="index" options={{ headerShown: false }} />
-          <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-        </Stack>
-        <StatusBar style="auto" />
+    <SafeAreaProvider>
+      <ThemeProvider theme={theme}>
+        <View style={{ flex: 1 }}>
+          <Stack>
+            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+            <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+            <Stack.Screen name="Register" options={{ headerShown: true }} />
+            <Stack.Screen name="ProductDetails" options={{ headerShown: false }} />
+          </Stack>
+          <StatusBar style="auto" />
 
-        {/* Animated splash overlay — sits above the main app until animation is done */}
-        {!splashAnimationComplete && (
-          <AnimatedSplashScreen
-            onReady={handleAnimatedSplashReady}
-            onAnimationComplete={handleSplashAnimationComplete}
-          />
-        )}
-      </View>
-    </ThemeProvider>
+          {/* Animated splash overlay — sits above the main app until animation is done */}
+          {!splashAnimationComplete && (
+            <AnimatedSplashScreen
+              onReady={handleAnimatedSplashReady}
+              onAnimationComplete={handleSplashAnimationComplete}
+            />
+          )}
+        </View>
+      </ThemeProvider>
+    </SafeAreaProvider>
   );
 }

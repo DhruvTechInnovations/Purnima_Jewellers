@@ -1,27 +1,30 @@
-import { createTheme } from "@shopify/restyle";
+import { createTheme, createBox, createText } from "@shopify/restyle";
+import { colors } from "./colors";
+import { spacing } from "./spacing";
+import { typography } from "./typography";
+import { MotiView } from "moti";
+import LinearGradient from "react-native-linear-gradient";
 
 export const theme = createTheme({
-    colors: {
-        background: "#FFFFFF",
-        primary: "#030213",
-        burgundy: "#5f2f3a",
-        gold: "#EFCB4D",
-        text: "#030213",
-    },
-
-    spacing: {
-        xs: 4,
-        s: 8,
-        m: 16,
-        l: 24,
-        xl: 32,
-    },
-
+    colors,
+    spacing,
     borderRadii: {
+        none: 0,
         sm: 4,
         md: 8,
         lg: 12,
+        xl: 16,
+        xxl: 20,
+        xxxl: 24,
+        full: 9999,
     },
+    breakpoints: {},
+    textVariants: typography.textVariants,
 });
 
 export type Theme = typeof theme;
+
+export const Box = createBox<Theme>();
+export const Text = createText<Theme>();
+export const AnimatedBox = createBox<Theme>(MotiView);
+export const GradientBox = createBox<Theme>(LinearGradient);
